@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAuth } from '@/lib/auth';
 import { logActivity } from '@/lib/activityLog';
+import { preparaAccesso } from '@/lib/accessoPortale';
 import { memberSchema } from '@/lib/validation/schemas';
 
 export async function POST(request: Request) {
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
     const { data: member, error } = await supabase
       .from('members')
       .insert(memberInsert as Record<string, unknown>)
-      .select('id')
+      .select('id, membership_number, first_name, last_name')
       .single();
 
     if (error) {
@@ -94,6 +95,16 @@ export async function POST(request: Request) {
     if (renewErr) {
       console.error('Errore creazione tessera:', renewErr);
       // Non blocco la creazione, ma logga l'errore
+    }
+
+    // Accesso al portale. Se non riesce il socio resta registrato: si rimedia
+    // dal tasto "Crea accesso" nella sua scheda.
+    if (auth?.isStaff) {
+      try {
+        await preparaAccesso(member);
+      } catch (e) {
+        console.error('Errore creazione accesso portale:', e);
+      }
     }
 
     return NextResponse.json({ id: member.id }, { status: 201 });

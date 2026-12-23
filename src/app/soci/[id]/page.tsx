@@ -6,6 +6,7 @@ import { getAuth } from '@/lib/auth';
 import { formatDate, calcAge } from '@/lib/utils';
 import { normalizePhone } from '@/lib/whatsapp';
 import NotificaSocio from './NotificaSocio';
+import AccessoPortale from './AccessoPortale';
 import { Card } from '@/components/ui/Card';
 import MemberWalletPanel from '@/components/MemberWalletPanel';
 import MemberActions from '@/components/MemberActions';
@@ -42,6 +43,7 @@ export default async function MemberDetailPage({
     { data: outings },
     { data: prenotazioni },
     { data: tutteUscite },
+    { data: accesso },
   ] = await Promise.all([
     supabase
       .from('courses')
@@ -65,6 +67,12 @@ export default async function MemberDetailPage({
       .from('outing_participants')
       .select('participation_type, outings(outing_date, status)')
       .eq('member_id', id),
+    supabase
+      .schema('portale')
+      .from('accessi')
+      .select('completato_il')
+      .eq('member_id', id)
+      .maybeSingle(),
   ]);
 
   // ── Riepilogo attivita' ───────────────────────────────────────────────────
@@ -251,6 +259,14 @@ export default async function MemberDetailPage({
               </dl>
             </div>
           )}
+        </Card>
+
+        <Card title="Accesso al portale">
+          <AccessoPortale
+            memberId={member.id}
+            stato={!accesso ? 'assente' : accesso.completato_il ? 'attivo' : 'da_completare'}
+            haEmail={Boolean(member.email || (member.is_minor && member.parent_email))}
+          />
         </Card>
 
         {/* Corsi */}

@@ -19,6 +19,8 @@ export default async function UtentiPage() {
     supabase
       .from('profiles')
       .select('*')
+      // I soci si gestiscono dalla loro scheda: qui sommergerebbero lo staff.
+      .neq('role', 'socio')
       .order('created_at', { ascending: false }),
     adminClient.auth.admin.listUsers({ perPage: 1000 }),
   ]);
