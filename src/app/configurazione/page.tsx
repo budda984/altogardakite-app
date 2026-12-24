@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/Button';
 import SeasonSettingsCard from './SeasonSettingsCard';
 import VentoCard from './VentoCard';
 import AccessiPortaleCard from './AccessiPortaleCard';
+import GiocoCard from './GiocoCard';
 import ScorciatoieMobile from './ScorciatoieMobile';
 
 interface EnumGroup {
@@ -139,6 +140,8 @@ export default function ConfigurazionePage() {
       <VentoCard />
 
       <AccessiPortaleCard />
+
+      <GiocoCard />
 
       <div className="mb-8 p-4 rounded-lg border border-blue-500/30 bg-blue-500/5 flex gap-3">
         <Info className="h-5 w-5 text-blue-400 shrink-0 mt-0.5" />
