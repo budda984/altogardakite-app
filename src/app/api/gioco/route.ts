@@ -2,15 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAuth } from '@/lib/auth';
 import { logActivity } from '@/lib/activityLog';
-import { EXTRA, FRASE_MAX, MOMENTI } from '@/lib/gioco';
+import { EXTRA, FRASE_MAX, MOMENTI, PUNTI_MAX } from '@/lib/gioco';
 
-// Gioco di kite, solo staff: extra dei soci e frasi per maggiorenni.
-// GET    -> soci con i loro extra, e tutte le frasi.
+// Gioco di kite, solo staff: extra e punti dei soci, frasi per maggiorenni.
+// GET    -> soci con extra e punti, e tutte le frasi.
+// PUT    { member_id, punti: n }              -> aggiunge n punti (li toglie se negativo).
 // PUT    { member_id, extra: [...] }          -> extra di un socio.
 // POST   { momento, testo }                   -> frase nuova.
 // PATCH  { id, testo?, attiva? }              -> modifica o spegne una frase.
 // DELETE ?id=                                 -> elimina una frase.
-// I permessi veri sono nel database (0051): qui si risponde solo in modo chiaro.
+// I permessi veri sono nel database (0051 e 0053): qui si risponde solo in modo chiaro.
 
 const PAGINA = 1000; // Supabase non da' piu' di 1000 righe per volta
 
@@ -23,14 +24,16 @@ type Riga = {
   active: boolean;
 };
 
+type Staff = NonNullable<Awaited<ReturnType<typeof getAuth>>>;
+
 const nega = () => NextResponse.json({ error: 'Non autorizzato' }, { status: 403 });
 const sbagliato = (error: string) => NextResponse.json({ error }, { status: 400 });
 
-function errore(e: { code?: string; message: string }) {
-  // tabella assente o permessi non ancora dati: la 0051 non e' applicata
-  if (e.code && ['42P01', 'PGRST205', '42501'].includes(e.code)) {
+function errore(e: { code?: string; message: string }, migration = '0051') {
+  // tabella assente o permessi non ancora dati: la migration non e' applicata
+  if (e.code && ['42P01', 'PGRST205', 'PGRST202', '42501'].includes(e.code)) {
     return NextResponse.json(
-      { error: 'Il database non è pronto: va applicata la migration 0051.' },
+      { error: `Il database non è pronto: va applicata la migration ${migration}.` },
       { status: 503 }
     );
   }
@@ -51,12 +54,15 @@ export async function GET() {
   if (!auth?.isStaff) return nega();
   const supabase = await createClient();
 
-  const [extra, frasi] = await Promise.all([
+  const [extra, frasi, punti] = await Promise.all([
     supabase.schema('portale').from('gioco_extra').select('member_id, poteri'),
     supabase.schema('portale').from('gioco_frasi').select('id, momento, testo, attiva').order('id'),
+    supabase.schema('portale').rpc('gioco_punti_soci'),
   ]);
   const guasto = extra.error || frasi.error;
   if (guasto) return errore(guasto);
+  // senza la 0053 il resto della pagina funziona lo stesso
+  const totali = punti.error ? null : ((punti.data || {}) as Record<string, number>);
 
   const righe: Riga[] = [];
   for (let da = 0; ; da += PAGINA) {
@@ -81,8 +87,10 @@ export async function GET() {
       senzaNascita: !m.birth_date,
       attivo: m.active,
       extra: suoi.get(m.id) || [],
+      punti: totali?.[m.id] ?? 0,
     })),
     frasi: frasi.data || [],
+    puntiPronti: totali !== null,
   });
 }
 
@@ -91,6 +99,7 @@ export async function PUT(request: NextRequest) {
   if (!auth?.isStaff) return nega();
   const body = await leggiCorpo(request);
   const member_id = String(body?.member_id || '');
+  if (member_id && body?.punti !== undefined) return daiPunti(auth, member_id, body.punti);
   if (!member_id || !Array.isArray(body?.extra)) return sbagliato('Dati mancanti');
   const poteri = [...new Set(body.extra as unknown[])];
   if (poteri.some((p) => typeof p !== 'string' || !Object.hasOwn(EXTRA, p))) {
@@ -121,6 +130,36 @@ export async function PUT(request: NextRequest) {
     { member_id, extra: poteri }
   );
   return NextResponse.json({ extra: poteri });
+}
+
+async function daiPunti(auth: Staff, member_id: string, valore: unknown) {
+  const quanti = Number(valore);
+  if (!Number.isInteger(quanti) || quanti === 0 || Math.abs(quanti) > PUNTI_MAX) {
+    return sbagliato(`Scrivi un numero intero da 1 a ${PUNTI_MAX}.`);
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .schema('portale')
+    .rpc('gioco_dai_punti', { p_socio: member_id, p_quanti: quanti });
+  if (error) return errore(error, '0053');
+  if (data?.esito === 'sotto_zero') {
+    return sbagliato(`Non si può: dal circolo ha avuto ${data.punti} punti.`);
+  }
+  if (data?.esito !== 'ok') return sbagliato('Socio non trovato');
+
+  const { data: socio } = await supabase
+    .from('members')
+    .select('first_name, last_name')
+    .eq('id', member_id)
+    .single();
+  await logActivity(
+    supabase,
+    auth,
+    'gioco.punti',
+    `Punti del gioco per ${socio ? `${socio.first_name} ${socio.last_name}` : 'un socio'}: ${quanti > 0 ? '+' : ''}${quanti}, totale ${data.punti}`,
+    { member_id, quanti, totale: data.punti }
+  );
+  return NextResponse.json({ punti: data.punti });
 }
 
 function testoValido(v: unknown): string | null {

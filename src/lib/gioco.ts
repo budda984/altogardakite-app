@@ -1,4 +1,4 @@
-// Gioco di kite: extra dei soci e frasi per maggiorenni (migration 0050 e 0051).
+// Gioco di kite: extra dei soci e frasi per maggiorenni (migration 0050, 0051 e 0053).
 // Gli extra sono gli stessi del vincolo nel database e di src/poteri.js nel gioco:
 // se cambiano, cambiano in tutti e tre.
 export const EXTRA: Record<string, string> = {
@@ -22,6 +22,8 @@ export const MOMENTI: Record<string, { nome: string; quando: string }> = {
 };
 
 export const FRASE_MAX = 160;
+// punti che si possono dare o togliere in una volta: lo stesso limite della 0053
+export const PUNTI_MAX = 100;
 
 export type SocioGioco = {
   id: string;
@@ -30,5 +32,6 @@ export type SocioGioco = {
   senzaNascita: boolean;
   attivo: boolean;
   extra: string[];
+  punti: number;
 };
 export type Frase = { id: number; momento: string; testo: string; attiva: boolean };

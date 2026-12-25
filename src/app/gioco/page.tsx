@@ -5,7 +5,7 @@ import { Gamepad2, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { cn } from '@/lib/utils';
-import { EXTRA, FRASE_MAX, MOMENTI, type Frase, type SocioGioco } from '@/lib/gioco';
+import { EXTRA, FRASE_MAX, MOMENTI, PUNTI_MAX, type Frase, type SocioGioco } from '@/lib/gioco';
 
 const TROVATI_MAX = 8;
 const semplice = (s: string) =>
@@ -32,13 +32,14 @@ async function chiama(metodo: string, corpo?: unknown, coda = '') {
 export default function GiocoPage() {
   const [soci, setSoci] = useState<SocioGioco[] | null>(null);
   const [frasi, setFrasi] = useState<Frase[]>([]);
+  const [puntiPronti, setPuntiPronti] = useState(false);
   const [cerca, setCerca] = useState('');
   const [errore, setErrore] = useState<string | null>(null);
   const [salvo, setSalvo] = useState<string | null>(null);
 
   useEffect(() => {
     chiama('GET')
-      .then((j) => { setSoci(j.soci); setFrasi(j.frasi); })
+      .then((j) => { setSoci(j.soci); setFrasi(j.frasi); setPuntiPronti(j.puntiPronti); })
       .catch((e) => setErrore(e.message));
   }, []);
 
@@ -49,7 +50,7 @@ export default function GiocoPage() {
     const parole = q.split(/\s+/);
     return soci.filter((s) => { const n = semplice(s.nome); return parole.every((p) => n.includes(p)); });
   }, [cerca, soci]);
-  const conExtra = (soci || []).filter((s) => s.extra.length > 0);
+  const conExtra = (soci || []).filter((s) => s.extra.length > 0 || s.punti > 0);
 
   async function prova(id: string, fai: () => Promise<void>) {
     setSalvo(id);
@@ -70,6 +71,12 @@ export default function GiocoPage() {
       const extra = s.extra.includes(k) ? s.extra.filter((x) => x !== k) : [...s.extra, k];
       const j = await chiama('PUT', { member_id: s.id, extra });
       setSoci((l) => l && l.map((x) => (x.id === s.id ? { ...x, extra: j.extra } : x)));
+    });
+
+  const daiPunti = (s: SocioGioco, n: number) =>
+    prova(s.id, async () => {
+      const j = await chiama('PUT', { member_id: s.id, punti: n });
+      setSoci((l) => l && l.map((x) => (x.id === s.id ? { ...x, punti: j.punti } : x)));
     });
 
   const aggiungi = (momento: string, testo: string) =>
@@ -127,6 +134,7 @@ export default function GiocoPage() {
           );
         })}
       </div>
+      {puntiPronti && <Punti s={s} occupato={salvo !== null} dai={(n) => daiPunti(s, n)} />}
     </li>
   );
 
@@ -138,8 +146,8 @@ export default function GiocoPage() {
           Gioco
         </h1>
         <p className="text-sm text-text-muted mt-1">
-          Extra dei soci e frasi dell&apos;istruttore. Chi sta giocando vede le modifiche quando
-          riapre il gioco.
+          Extra e punti dei soci, frasi dell&apos;istruttore. Chi sta giocando vede le modifiche
+          quando riapre il gioco.
         </p>
       </div>
 
@@ -158,7 +166,7 @@ export default function GiocoPage() {
       ) : (
         <>
           <section className="mb-10">
-            <h2 className="font-display text-lg font-semibold tracking-tight mb-3">Extra dei soci</h2>
+            <h2 className="font-display text-lg font-semibold tracking-tight mb-3">Extra e punti dei soci</h2>
             <Input
               type="search"
               value={cerca}
@@ -182,7 +190,7 @@ export default function GiocoPage() {
               <ul className="space-y-3 mt-4">{conExtra.map(scheda)}</ul>
             ) : (
               <p className="text-sm text-text-muted mt-4">
-                Nessun socio ha extra. Cercane uno per assegnarli.
+                Nessun socio ha extra o punti. Cercane uno per assegnarli.
               </p>
             )}
           </section>
@@ -210,6 +218,58 @@ export default function GiocoPage() {
         </>
       )}
     </div>
+  );
+}
+
+function Punti({ s, occupato, dai }: {
+  s: SocioGioco;
+  occupato: boolean;
+  dai: (n: number) => Promise<boolean>;
+}) {
+  const [quanti, setQuanti] = useState('');
+  const n = Number(quanti);
+  const valido = Number.isInteger(n) && n >= 1 && n <= PUNTI_MAX;
+  const manda = async (v: number) => {
+    if (valido && (await dai(v))) setQuanti('');
+  };
+
+  return (
+    <form
+      className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-border"
+      onSubmit={(e) => {
+        e.preventDefault();
+        manda(n);
+      }}
+    >
+      <p className="text-sm text-text-muted mr-auto">
+        Punti dal circolo: <span className="font-semibold text-text tabular-nums">{s.punti}</span>
+      </p>
+      <div className="w-24">
+        <Input
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={PUNTI_MAX}
+          step={1}
+          value={quanti}
+          onChange={(e) => setQuanti(e.target.value)}
+          placeholder="Quanti"
+          aria-label={`Punti per ${s.nome}`}
+        />
+      </div>
+      <Button type="submit" className="min-h-[44px]" disabled={occupato || !valido}>
+        Aggiungi
+      </Button>
+      <Button
+        type="button"
+        variant="secondary"
+        className="min-h-[44px]"
+        disabled={occupato || !valido || n > s.punti}
+        onClick={() => manda(-n)}
+      >
+        Togli
+      </Button>
+    </form>
   );
 }
 
