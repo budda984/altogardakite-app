@@ -1,7 +1,8 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { agenteInCorso } from '@/lib/agente/contesto';
 
-export async function createClient() {
+async function clientDaiCookie() {
   const cookieStore = await cookies();
 
   return createServerClient(
@@ -24,6 +25,12 @@ export async function createClient() {
       },
     }
   );
+}
+
+export async function createClient(): Promise<Awaited<ReturnType<typeof clientDaiCookie>>> {
+  const agente = agenteInCorso.getStore();
+  if (agente) return agente.supabase as Awaited<ReturnType<typeof clientDaiCookie>>;
+  return clientDaiCookie();
 }
 
 // Service role client (SOLO server-side, bypassa RLS)

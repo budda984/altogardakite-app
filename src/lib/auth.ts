@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { agenteInCorso } from '@/lib/agente/contesto';
 import type { Profile, UserRole } from '@/lib/types';
 
 export interface AuthState {
@@ -15,6 +16,9 @@ export interface AuthState {
  * Ritorna null se non autenticato.
  */
 export async function getAuth(): Promise<AuthState | null> {
+  const agente = agenteInCorso.getStore();
+  if (agente) return agente.auth;
+
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;

@@ -22,6 +22,13 @@ async function conTimeout<T>(p: PromiseLike<T>, ms = ATTESA_MAX_MS): Promise<T |
 }
 
 export async function updateSession(request: NextRequest) {
+  // Agenti AI: niente cookie, /mcp controlla da solo il token. I metadati
+  // .well-known sono pubblici per definizione (dicono dove fare l'accesso).
+  const percorso = request.nextUrl.pathname;
+  if (percorso === '/mcp' || percorso.startsWith('/.well-known/')) {
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
@@ -62,7 +69,14 @@ export async function updateSession(request: NextRequest) {
     if (isPublic) return supabaseResponse;
     const url = request.nextUrl.clone();
     url.pathname = '/login';
-    url.searchParams.set('next', path);
+    // Collegamento di un agente AI: dopo il login serve anche il codice
+    // della richiesta, che sta nella query.
+    if (path === '/oauth/consent') {
+      url.search = '';
+      url.searchParams.set('next', path + request.nextUrl.search);
+    } else {
+      url.searchParams.set('next', path);
+    }
     return NextResponse.redirect(url);
   }
 
