@@ -34,12 +34,3 @@ export function buildWhatsappLink(phone: string | null | undefined, text: string
   if (!normalized) return null;
   return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
 }
-
-/**
- * Apre l'app WhatsApp. Su Android (numero dato) serve una chat e si indica
- * com.whatsapp, cioe' il WhatsApp classico e non Business; altrove l'app da sola.
- */
-export const linkAppWhatsapp = (numero: string | null) =>
-  numero
-    ? `intent://send?phone=${numero}#Intent;scheme=whatsapp;package=com.whatsapp;end`
-    : 'whatsapp://app';

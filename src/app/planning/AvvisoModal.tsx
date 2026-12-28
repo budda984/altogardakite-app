@@ -7,7 +7,6 @@ import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Modal } from '@/components/Modal';
 import { buildWhatsappLink } from '@/lib/whatsapp';
-import ApriWhatsapp from './ApriWhatsapp';
 import { cn } from '@/lib/utils';
 import { oraRitrovo, PREFISSO_BARCA, testoAvviso, type SessioneAvviso } from '@/lib/avviso';
 
@@ -196,10 +195,8 @@ export default function AvvisoModal({ date, sessioneId, onClose }: {
             {copiato ? 'Copiato' : `${configurata ? '2. ' : ''}Copia il testo`}
           </Button>
 
-          <ApriWhatsapp numero={configurata ? '3. ' : ''} />
-
           <p className="text-sm text-text-muted">
-            In WhatsApp apri <strong className="text-text">Liste broadcast</strong>, crea una
+            {configurata ? '3. ' : ''}Apri WhatsApp dalla sua icona, vai in <strong className="text-text">Liste broadcast</strong>, crea una
             lista nuova, cerca <strong className="text-text">{PREFISSO_BARCA}</strong>, seleziona tutti, incolla e invia.
             Riceve solo chi ha salvato il tuo numero.
           </p>
