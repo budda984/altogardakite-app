@@ -224,7 +224,7 @@ export default function PlanningView({
             {isToday && <span className="ml-2 text-xs text-accent">· oggi</span>}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/planning/template"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs bg-bg-elevated text-text-muted hover:text-text"
@@ -257,7 +257,7 @@ export default function PlanningView({
           <span className="text-sm font-display font-semibold text-text capitalize">
             {new Date(date + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long' })}
           </span>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <input
               type="date"
               value={date}
@@ -286,7 +286,7 @@ export default function PlanningView({
       )}
 
       {/* TAB SWITCHER: Prenotazioni / Uscite barca / Settimana */}
-      <div className="flex gap-2 mb-4 border-b border-border">
+      <div className="flex gap-2 mb-4 border-b border-border overflow-x-auto overflow-y-hidden whitespace-nowrap">
         <button
           onClick={() => setView('bookings')}
           className={cn(

@@ -58,7 +58,7 @@ export default async function RootLayout({
             pendingCount={pendingCount}
             richiesteCount={richiesteCount}
           />
-          <main className="flex-1 pb-20 lg:pb-0">
+          <main className="flex-1 min-w-0 pb-20 lg:pb-0">
             {children}
           </main>
         </div>

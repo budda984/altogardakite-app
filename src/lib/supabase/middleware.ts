@@ -25,7 +25,8 @@ export async function updateSession(request: NextRequest) {
   // Agenti AI: niente cookie, /mcp controlla da solo il token. I metadati
   // .well-known sono pubblici per definizione (dicono dove fare l'accesso).
   const percorso = request.nextUrl.pathname;
-  if (percorso === '/mcp' || percorso.startsWith('/.well-known/')) {
+  // Il cron della rubrica lo chiama Vercel: controlla da solo CRON_SECRET.
+  if (percorso === '/mcp' || percorso === '/api/rubrica/cron' || percorso.startsWith('/.well-known/')) {
     return NextResponse.next({ request });
   }
 

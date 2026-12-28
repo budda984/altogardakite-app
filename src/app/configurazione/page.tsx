@@ -16,6 +16,7 @@ import VentoCard from './VentoCard';
 import AccessiPortaleCard from './AccessiPortaleCard';
 import GiocoCard from './GiocoCard';
 import AgentiCard from './AgentiCard';
+import RubricaCard from './RubricaCard';
 import ScorciatoieMobile from './ScorciatoieMobile';
 
 interface EnumGroup {
@@ -139,6 +140,8 @@ export default function ConfigurazionePage() {
       <SeasonSettingsCard />
 
       <VentoCard />
+
+      <RubricaCard />
 
       <AgentiCard />
 
