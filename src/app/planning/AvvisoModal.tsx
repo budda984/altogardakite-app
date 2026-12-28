@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, BookUser, Check, Copy, ExternalLink, Loader2 } from 'lucide-react';
+import { AlertTriangle, BookUser, Check, Copy, ExternalLink, Loader2, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Modal } from '@/components/Modal';
-import { buildWhatsappLink } from '@/lib/whatsapp';
+import { buildWhatsappLink, linkAppWhatsapp } from '@/lib/whatsapp';
 import { cn } from '@/lib/utils';
 import { oraRitrovo, PREFISSO_BARCA, testoAvviso, type SessioneAvviso } from '@/lib/avviso';
 
@@ -195,8 +195,17 @@ export default function AvvisoModal({ date, sessioneId, onClose }: {
             {copiato ? 'Copiato' : `${configurata ? '2. ' : ''}Copia il testo`}
           </Button>
 
+          <Button
+            variant="secondary"
+            onClick={() => { window.location.href = linkAppWhatsapp(navigator.userAgent); }}
+            className="w-full"
+          >
+            <MessageCircle className="h-4 w-4 mr-2" />
+            {configurata ? '3. ' : ''}Apri WhatsApp
+          </Button>
+
           <p className="text-sm text-text-muted">
-            {configurata ? '3. ' : ''}In WhatsApp apri <strong className="text-text">Liste broadcast</strong>, crea una
+            In WhatsApp apri <strong className="text-text">Liste broadcast</strong>, crea una
             lista nuova, cerca <strong className="text-text">{PREFISSO_BARCA}</strong>, seleziona tutti, incolla e invia.
             Riceve solo chi ha salvato il tuo numero.
           </p>

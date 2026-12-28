@@ -34,3 +34,10 @@ export function buildWhatsappLink(phone: string | null | undefined, text: string
   if (!normalized) return null;
   return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
 }
+
+/**
+ * Apre l'app WhatsApp senza scegliere una chat. Android accetta solo "send"
+ * (e fa scegliere, se c'e' anche WhatsApp Business); iPhone e Mac "app".
+ */
+export const linkAppWhatsapp = (userAgent: string) =>
+  /android/i.test(userAgent) ? 'whatsapp://send' : 'whatsapp://app';
