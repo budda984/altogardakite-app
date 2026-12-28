@@ -32,14 +32,14 @@ export default function RubricaCard() {
   }, []);
   useEffect(() => { carica(); }, [carica]);
 
-  async function sincronizza(prova: boolean) {
+  async function sincronizza(opzioni: { prova?: true; togliSegni?: true } = {}) {
     setBusy(true);
     setEsito(null);
     try {
       const r = await fetch('/api/rubrica', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prova }),
+        body: JSON.stringify(opzioni),
       });
       setEsito(await r.json());
       await carica();
@@ -79,14 +79,19 @@ export default function RubricaCard() {
       {dati?.configurata && !problema && (
         <div className="flex flex-wrap gap-2 mt-4">
           {dati.stato?.totale === 0 && (
-            <Button size="sm" variant="secondary" onClick={() => sincronizza(true)} disabled={busy}>
+            <Button size="sm" variant="secondary" onClick={() => sincronizza({ prova: true })} disabled={busy}>
               Prova con 3 soci
             </Button>
           )}
-          <Button size="sm" onClick={() => sincronizza(false)} disabled={busy}>
+          <Button size="sm" onClick={() => sincronizza()} disabled={busy}>
             {busy && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
             {dati.stato?.totale === 0 ? 'Carica tutti i soci' : 'Aggiorna adesso'}
           </Button>
+          {(dati.stato?.inBarca ?? 0) > 0 && (
+            <Button size="sm" variant="secondary" onClick={() => sincronizza({ togliSegni: true })} disabled={busy}>
+              Togli BARCAAGK a tutti
+            </Button>
+          )}
         </div>
       )}
 
