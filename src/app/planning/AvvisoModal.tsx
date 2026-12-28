@@ -203,6 +203,10 @@ export default function AvvisoModal({ date, sessioneId, onClose }: {
             <MessageCircle className="h-4 w-4 mr-2" />
             {configurata ? '3. ' : ''}Apri WhatsApp
           </Button>
+          {/* Provvisorio: serve a capire quale comando apre WhatsApp su Android */}
+          <a href="/prova-whatsapp.html" className="block text-center text-sm text-accent underline">
+            Non si apre? Prova gli altri tasti
+          </a>
 
           <p className="text-sm text-text-muted">
             In WhatsApp apri <strong className="text-text">Liste broadcast</strong>, crea una
