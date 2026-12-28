@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, BookUser, Check, Copy, ExternalLink, Loader2, MessageCircle } from 'lucide-react';
+import { AlertTriangle, BookUser, Check, Copy, ExternalLink, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Modal } from '@/components/Modal';
-import { buildWhatsappLink, linkAppWhatsapp } from '@/lib/whatsapp';
+import { buildWhatsappLink } from '@/lib/whatsapp';
+import ApriWhatsapp from './ApriWhatsapp';
 import { cn } from '@/lib/utils';
 import { oraRitrovo, PREFISSO_BARCA, testoAvviso, type SessioneAvviso } from '@/lib/avviso';
 
@@ -195,18 +196,7 @@ export default function AvvisoModal({ date, sessioneId, onClose }: {
             {copiato ? 'Copiato' : `${configurata ? '2. ' : ''}Copia il testo`}
           </Button>
 
-          <Button
-            variant="secondary"
-            onClick={() => { window.location.href = linkAppWhatsapp(navigator.userAgent); }}
-            className="w-full"
-          >
-            <MessageCircle className="h-4 w-4 mr-2" />
-            {configurata ? '3. ' : ''}Apri WhatsApp
-          </Button>
-          {/* Provvisorio: serve a capire quale comando apre WhatsApp su Android */}
-          <a href="/prova-whatsapp.html" className="block text-center text-sm text-accent underline">
-            Non si apre? Prova gli altri tasti
-          </a>
+          <ApriWhatsapp numero={configurata ? '3. ' : ''} />
 
           <p className="text-sm text-text-muted">
             In WhatsApp apri <strong className="text-text">Liste broadcast</strong>, crea una

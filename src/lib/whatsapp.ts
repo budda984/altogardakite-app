@@ -36,8 +36,10 @@ export function buildWhatsappLink(phone: string | null | undefined, text: string
 }
 
 /**
- * Apre l'app WhatsApp senza scegliere una chat. Android accetta solo "send"
- * (e fa scegliere, se c'e' anche WhatsApp Business); iPhone e Mac "app".
+ * Apre l'app WhatsApp. Su Android (numero dato) serve una chat e si indica
+ * com.whatsapp, cioe' il WhatsApp classico e non Business; altrove l'app da sola.
  */
-export const linkAppWhatsapp = (userAgent: string) =>
-  /android/i.test(userAgent) ? 'whatsapp://send' : 'whatsapp://app';
+export const linkAppWhatsapp = (numero: string | null) =>
+  numero
+    ? `intent://send?phone=${numero}#Intent;scheme=whatsapp;package=com.whatsapp;end`
+    : 'whatsapp://app';
